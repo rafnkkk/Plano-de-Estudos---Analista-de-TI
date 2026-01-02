@@ -1,0 +1,426 @@
+import React, { useState } from 'react';
+import { CheckCircle, Circle, Calendar, Clock, Target, Book, Award, TrendingUp } from 'lucide-react';
+
+const PlanoEstudos = () => {
+  // Carregar dados salvos
+  const [diasConcluidos, setDiasConcluidos] = useState(() => {
+    const saved = localStorage.getItem('diasConcluidos');
+    return saved ? JSON.parse(saved) : [];
+  });
+  
+  const [metasSemana, setMetasSemana] = useState(() => {
+    const saved = localStorage.getItem('metasSemana');
+    return saved ? JSON.parse(saved) : {
+      semana1: false,
+      semana2: false,
+      semana3: false,
+      semana4: false
+    };
+  });
+
+  // Salvar automaticamente
+  React.useEffect(() => {
+    localStorage.setItem('diasConcluidos', JSON.stringify(diasConcluidos));
+  }, [diasConcluidos]);
+
+  React.useEffect(() => {
+    localStorage.setItem('metasSemana', JSON.stringify(metasSemana));
+  }, [metasSemana]);
+
+  const toggleDia = (dia) => {
+    if (diasConcluidos.includes(dia)) {
+      setDiasConcluidos(diasConcluidos.filter(d => d !== dia));
+    } else {
+      setDiasConcluidos([...diasConcluidos, dia]);
+    }
+  };
+
+  const toggleMeta = (semana) => {
+    setMetasSemana({...metasSemana, [semana]: !metasSemana[semana]});
+  };
+
+  const resetarProgresso = () => {
+    if (window.confirm('⚠️ Tem certeza que deseja resetar todo o progresso?')) {
+      setDiasConcluidos([]);
+      setMetasSemana({
+        semana1: false,
+        semana2: false,
+        semana3: false,
+        semana4: false
+      });
+      localStorage.removeItem('diasConcluidos');
+      localStorage.removeItem('metasSemana');
+      alert('✅ Progresso resetado com sucesso!');
+    }
+  };
+
+  const exportarProgresso = () => {
+    const dados = {
+      diasConcluidos,
+      metasSemana,
+      dataExportacao: new Date().toLocaleDateString('pt-BR')
+    };
+    const texto = JSON.stringify(dados, null, 2);
+    const blob = new Blob([texto], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `progresso-estudos-${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.txt`;
+    link.click();
+  };
+
+  const progresso = (diasConcluidos.length / 30 * 100).toFixed(0);
+
+  const semanas = [
+    {
+      numero: 1,
+      titulo: "FUNDAMENTOS E LEGISLAÇÃO",
+      cor: "bg-blue-500",
+      dias: [
+        { dia: 1, conteudo: "Legislação CRECI", atividade: "Lei 6.530/1978 e Decreto 81.871/1978", tempo: "60min" },
+        { dia: 2, conteudo: "Resoluções COFECI (P1)", atividade: "Resoluções 146, 326, 327, 453, 458", tempo: "60min" },
+        { dia: 3, conteudo: "Resoluções COFECI (P2)", atividade: "Resoluções 529, 900, 1.065, 1.066, 1.126 + Portaria 056", tempo: "60min" },
+        { dia: 4, conteudo: "Lei 14.133/2021 (P1)", atividade: "Princípios, modalidades, pregão", tempo: "60min" },
+        { dia: 5, conteudo: "Lei 14.133/2021 (P2)", atividade: "Contratos + 10 questões", tempo: "60min" },
+        { dia: 6, conteudo: "Desenvolvimento Sistemas", atividade: "Arquitetura, Padrões, SOLID", tempo: "60min" },
+        { dia: 7, conteudo: "REVISÃO SEMANAL", atividade: "Revisar + 20 questões", tempo: "60min" }
+      ]
+    },
+    {
+      numero: 2,
+      titulo: "INFRAESTRUTURA E GOVERNANÇA",
+      cor: "bg-green-500",
+      dias: [
+        { dia: 8, conteudo: "Infraestrutura TI", atividade: "Servidores, Windows, Linux, Virtualização", tempo: "60min" },
+        { dia: 9, conteudo: "Redes de Computadores", atividade: "TCP/IP, Protocolos, IPv4/IPv6", tempo: "60min" },
+        { dia: 10, conteudo: "Cloud Computing", atividade: "IaaS, PaaS, SaaS, AWS, Azure", tempo: "60min" },
+        { dia: 11, conteudo: "Bancos de Dados", atividade: "SQL, NoSQL, modelagem", tempo: "60min" },
+        { dia: 12, conteudo: "COBIT 2019", atividade: "Conceitos, estrutura, domínios", tempo: "60min" },
+        { dia: 13, conteudo: "ITIL v4", atividade: "Práticas, princípios, cadeia de valor", tempo: "60min" },
+        { dia: 14, conteudo: "REVISÃO SEMANAL", atividade: "Revisar + 30 questões de TI", tempo: "60min" }
+      ]
+    },
+    {
+      numero: 3,
+      titulo: "SEGURANÇA E CONHECIMENTOS BÁSICOS",
+      cor: "bg-purple-500",
+      dias: [
+        { dia: 15, conteudo: "Segurança da Informação", atividade: "ISO 27001/27002, CIA, criptografia", tempo: "60min" },
+        { dia: 16, conteudo: "Segurança em Aplicações", atividade: "OWASP Top 10, vulnerabilidades", tempo: "60min" },
+        { dia: 17, conteudo: "DevOps e Automação", atividade: "CI/CD, Git, Docker, Kubernetes", tempo: "60min" },
+        { dia: 18, conteudo: "Português", atividade: "Interpretação, concordância, regência", tempo: "60min" },
+        { dia: 19, conteudo: "Raciocínio Lógico", atividade: "Proposições, equivalências, diagramas", tempo: "60min" },
+        { dia: 20, conteudo: "Inglês Técnico", atividade: "Vocabulário TI + textos técnicos", tempo: "60min" },
+        { dia: 21, conteudo: "REVISÃO SEMANAL", atividade: "Revisar + 40 questões mistas", tempo: "60min" }
+      ]
+    },
+    {
+      numero: 4,
+      titulo: "REVISÃO FINAL E SIMULADOS",
+      cor: "bg-red-500",
+      dias: [
+        { dia: 22, conteudo: "Ética e Legislação", atividade: "Lei 8.429, 12.527, 9.784, 14.133", tempo: "60min" },
+        { dia: 23, conteudo: "SIMULADO 1", atividade: "40 questões cronometradas", tempo: "60min" },
+        { dia: 24, conteudo: "Análise de Erros", atividade: "Revisar todos os erros", tempo: "60min" },
+        { dia: 25, conteudo: "SIMULADO 2", atividade: "40 questões cronometradas", tempo: "60min" },
+        { dia: 26, conteudo: "Treino de Redação", atividade: "Escrever redação 20-30 linhas", tempo: "60min" },
+        { dia: 27, conteudo: "Revisão Legislação", atividade: "Reler TODA legislação CRECI", tempo: "60min" },
+        { dia: 28, conteudo: "Revisão Top 20", atividade: "Revisar 20 tópicos principais", tempo: "60min" },
+        { dia: 29, conteudo: "SIMULADO FINAL", atividade: "Simulado completo cronometrado", tempo: "60min" },
+        { dia: 30, conteudo: "Descanso", atividade: "Revisar resumos + preparar material", tempo: "60min" }
+      ]
+    }
+  ];
+
+  const metas = [
+    { semana: "semana1", texto: "70% de acerto em legislação", checked: metasSemana.semana1 },
+    { semana: "semana2", texto: "65% de acerto em TI", checked: metasSemana.semana2 },
+    { semana: "semana3", texto: "70% de acerto geral", checked: metasSemana.semana3 },
+    { semana: "semana4", texto: "75% de acerto nos simulados", checked: metasSemana.semana4 }
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 p-6">
+      <div className="max-w-7xl mx-auto">
+        
+        {/* Header */}
+        <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 mb-6 shadow-2xl">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <h1 className="text-4xl font-bold text-white mb-2 flex items-center gap-3">
+                <Book className="w-10 h-10" />
+                Plano de Estudos - Analista de TI
+              </h1>
+              <p className="text-blue-100 text-lg">CRECI-DF | 1 hora/dia | 30 dias</p>
+              <p className="text-blue-200 text-sm mt-2">✅ Progresso salvo automaticamente</p>
+            </div>
+            <div className="bg-white/20 backdrop-blur-sm rounded-xl p-4 text-center">
+              <div className="text-3xl font-bold text-white">{progresso}%</div>
+              <div className="text-blue-100 text-sm">Concluído</div>
+            </div>
+          </div>
+          
+          {/* Botões de Controle */}
+          <div className="flex gap-3 mt-4 flex-wrap">
+            <button
+              onClick={exportarProgresso}
+              className="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg font-medium transition-all flex items-center gap-2"
+            >
+              📥 Exportar Progresso
+            </button>
+            <button
+              onClick={resetarProgresso}
+              className="bg-red-500/20 hover:bg-red-500/30 text-white px-4 py-2 rounded-lg font-medium transition-all flex items-center gap-2"
+            >
+              🔄 Resetar Tudo
+            </button>
+          </div>
+          
+          {/* Barra de Progresso */}
+          <div className="mt-6 bg-white/20 rounded-full h-4 overflow-hidden">
+            <div 
+              className="bg-gradient-to-r from-green-400 to-emerald-500 h-full rounded-full transition-all duration-500"
+              style={{ width: `${progresso}%` }}
+            />
+          </div>
+          <div className="flex justify-between text-blue-100 text-sm mt-2">
+            <span>{diasConcluidos.length} de 30 dias</span>
+            <span>Faltam {30 - diasConcluidos.length} dias</span>
+          </div>
+        </div>
+
+        {/* Cards de Estatísticas */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-6 shadow-lg">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-blue-100 text-sm">Dias Estudados</p>
+                <p className="text-3xl font-bold text-white">{diasConcluidos.length}</p>
+              </div>
+              <Calendar className="w-12 h-12 text-white/50" />
+            </div>
+          </div>
+          
+          <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-6 shadow-lg">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-green-100 text-sm">Horas Totais</p>
+                <p className="text-3xl font-bold text-white">{diasConcluidos.length}h</p>
+              </div>
+              <Clock className="w-12 h-12 text-white/50" />
+            </div>
+          </div>
+          
+          <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-6 shadow-lg">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-purple-100 text-sm">Metas Atingidas</p>
+                <p className="text-3xl font-bold text-white">{Object.values(metasSemana).filter(m => m).length}/4</p>
+              </div>
+              <Target className="w-12 h-12 text-white/50" />
+            </div>
+          </div>
+          
+          <div className="bg-gradient-to-br from-orange-500 to-red-600 rounded-xl p-6 shadow-lg">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-orange-100 text-sm">Sequência</p>
+                <p className="text-3xl font-bold text-white">{diasConcluidos.length}🔥</p>
+              </div>
+              <TrendingUp className="w-12 h-12 text-white/50" />
+            </div>
+          </div>
+        </div>
+
+        {/* Semanas */}
+        {semanas.map((semana) => (
+          <div key={semana.numero} className="mb-6">
+            <div className={`${semana.cor} rounded-t-xl p-4 shadow-lg`}>
+              <h2 className="text-2xl font-bold text-white flex items-center gap-2">
+                <Award className="w-6 h-6" />
+                SEMANA {semana.numero}: {semana.titulo}
+              </h2>
+            </div>
+            
+            <div className="bg-white rounded-b-xl shadow-lg overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50 border-b-2 border-gray-200">
+                    <tr>
+                      <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">✓</th>
+                      <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Dia</th>
+                      <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Conteúdo</th>
+                      <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Atividade</th>
+                      <th className="px-4 py-3 text-left text-xs font-bold text-gray-700 uppercase">Tempo</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {semana.dias.map((dia) => (
+                      <tr 
+                        key={dia.dia}
+                        className={`hover:bg-gray-50 transition-colors ${
+                          diasConcluidos.includes(dia.dia) ? 'bg-green-50' : ''
+                        }`}
+                      >
+                        <td className="px-4 py-4">
+                          <button
+                            onClick={() => toggleDia(dia.dia)}
+                            className="focus:outline-none"
+                          >
+                            {diasConcluidos.includes(dia.dia) ? (
+                              <CheckCircle className="w-6 h-6 text-green-500" />
+                            ) : (
+                              <Circle className="w-6 h-6 text-gray-300" />
+                            )}
+                          </button>
+                        </td>
+                        <td className="px-4 py-4">
+                          <span className={`inline-flex items-center justify-center w-10 h-10 rounded-full font-bold ${
+                            diasConcluidos.includes(dia.dia) 
+                              ? 'bg-green-500 text-white' 
+                              : 'bg-gray-200 text-gray-700'
+                          }`}>
+                            {dia.dia}
+                          </span>
+                        </td>
+                        <td className="px-4 py-4">
+                          <span className={`font-semibold ${
+                            dia.conteudo.includes('REVISÃO') || dia.conteudo.includes('SIMULADO')
+                              ? 'text-red-600'
+                              : 'text-gray-900'
+                          }`}>
+                            {dia.conteudo}
+                          </span>
+                        </td>
+                        <td className="px-4 py-4 text-gray-600 text-sm">
+                          {dia.atividade}
+                        </td>
+                        <td className="px-4 py-4">
+                          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                            <Clock className="w-3 h-3 mr-1" />
+                            {dia.tempo}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        ))}
+
+        {/* Metas Semanais */}
+        <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
+          <h3 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <Target className="w-6 h-6 text-orange-500" />
+            Metas Semanais
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {metas.map((meta, index) => (
+              <div 
+                key={meta.semana}
+                className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
+                  meta.checked 
+                    ? 'border-green-500 bg-green-50' 
+                    : 'border-gray-200 hover:border-gray-300'
+                }`}
+                onClick={() => toggleMeta(meta.semana)}
+              >
+                <div className="flex items-center gap-3">
+                  {meta.checked ? (
+                    <CheckCircle className="w-6 h-6 text-green-500 flex-shrink-0" />
+                  ) : (
+                    <Circle className="w-6 h-6 text-gray-300 flex-shrink-0" />
+                  )}
+                  <div>
+                    <div className="font-semibold text-gray-800">Semana {index + 1}</div>
+                    <div className="text-sm text-gray-600">{meta.texto}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Top 20 Tópicos */}
+        <div className="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl shadow-lg p-6 mb-6">
+          <h3 className="text-2xl font-bold text-white mb-4 flex items-center gap-2">
+            <Award className="w-6 h-6" />
+            TOP 20 TÓPICOS MAIS IMPORTANTES
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {[
+              "Lei 6.530/1978 completa",
+              "Decreto 81.871/1978 completo",
+              "Resoluções COFECI (146, 326, 327)",
+              "Lei 14.133/2021 (licitações)",
+              "Lei 8.429/1992 (improbidade)",
+              "Lei 12.527/2011 (acesso)",
+              "Arquitetura de Software",
+              "Padrões de Projeto (SOLID, GoF)",
+              "Bancos de Dados (SQL, NoSQL)",
+              "Redes TCP/IP e Protocolos",
+              "Servidores Windows e Linux",
+              "Virtualização e Containers",
+              "Cloud Computing (IaaS, PaaS, SaaS)",
+              "COBIT 2019",
+              "ITIL v4",
+              "ISO 27001/27002",
+              "OWASP Top 10",
+              "DevOps e CI/CD",
+              "Segurança (criptografia)",
+              "LGPD (Lei 13.709/2018)"
+            ].map((topico, index) => (
+              <div key={index} className="bg-white/20 backdrop-blur-sm rounded-lg p-3 text-white">
+                <span className="font-bold mr-2">{index + 1}.</span>
+                {topico}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Dicas Finais */}
+        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl shadow-lg p-6">
+          <h3 className="text-2xl font-bold text-white mb-4">💡 Dicas de Ouro</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4">
+              <h4 className="font-bold text-white mb-2">📚 Durante o Estudo</h4>
+              <ul className="text-blue-100 text-sm space-y-1">
+                <li>• Desligue TODAS as distrações</li>
+                <li>• Faça resumos à mão</li>
+                <li>• Use técnica Pomodoro (25min + 5min)</li>
+                <li>• Ensine alguém o conteúdo</li>
+              </ul>
+            </div>
+            <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4">
+              <h4 className="font-bold text-white mb-2">🎯 No Dia da Prova</h4>
+              <ul className="text-blue-100 text-sm space-y-1">
+                <li>• Durma 8 horas antes</li>
+                <li>• Chegue 1 HORA ANTES</li>
+                <li>• Leve: RG, caneta preta, água</li>
+                <li>• Ordem: Específicos → Básicos → Redação</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="mt-6 text-center text-white">
+          <p className="text-lg font-semibold mb-2">
+            "1 hora por dia x 30 dias = 30 horas de estudo focado"
+          </p>
+          <p className="text-blue-200">
+            A consistência vence a intensidade! 💪 Você consegue! 🎯
+          </p>
+          <p className="text-sm text-blue-300 mt-4">
+            Prova: 01/02/2026 | Resultado: 10/04/2026
+          </p>
+        </div>
+
+      </div>
+    </div>
+  );
+};
+
+export default PlanoEstudos;

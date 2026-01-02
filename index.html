@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plano de Estudos - Analista TI CRECI-DF</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        .confetti {
+            animation: confetti-fall 1s ease-out;
+        }
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(0) rotate(360deg); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 min-h-screen">
+    
+    <div class="max-w-7xl mx-auto p-4 md:p-6">
+        
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 md:p-8 mb-6 shadow-2xl">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold text-white mb-2">
+                        📚 Plano de Estudos - Analista de TI
+                    </h1>
+                    <p class="text-blue-100 text-base md:text-lg">CRECI-DF | 1 hora/dia | 30 dias</p>
+                    <p class="text-blue-200 text-sm mt-2">✅ Progresso salvo automaticamente</p>
+                </div>
+                <div class="bg-white/20 backdrop-blur-sm rounded-xl p-4 text-center">
+                    <div id="progresso-percent" class="text-3xl font-bold text-white">0%</div>
+                    <div class="text-blue-100 text-sm">Concluído</div>
+                </div>
+            </div>
+            
+            <!-- Botões -->
+            <div class="flex gap-3 mt-4 flex-wrap">
+                <button onclick="exportarProgresso()" class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg font-medium transition-all text-sm">
+                    📥 Exportar Progresso
+                </button>
+                <button onclick="resetarProgresso()" class="bg-red-500/20 hover:bg-red-500/30 text-white px-4 py-2 rounded-lg font-medium transition-all text-sm">
+                    🔄 Resetar Tudo
+                </button>
+            </div>
+            
+            <!-- Barra de Progresso -->
+            <div class="mt-6 bg-white/20 rounded-full h-4 overflow-hidden">
+                <div id="barra-progresso" class="bg-gradient-to-r from-green-400 to-emerald-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-blue-100 text-sm mt-2">
+                <span id="dias-concluidos">0 de 30 dias</span>
+                <span id="dias-faltam">Faltam 30 dias</span>
+            </div>
+        </div>
+
+        <!-- Cards de Estatísticas -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
+            <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-4 md:p-6 shadow-lg">
+                <p class="text-blue-100 text-xs md:text-sm">Dias Estudados</p>
+                <p id="stat-dias" class="text-2xl md:text-3xl font-bold text-white">0</p>
+            </div>
+            <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-4 md:p-6 shadow-lg">
+                <p class="text-green-100 text-xs md:text-sm">Horas Totais</p>
+                <p id="stat-horas" class="text-2xl md:text-3xl font-bold text-white">0h</p>
+            </div>
+            <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-4 md:p-6 shadow-lg">
+                <p class="text-purple-100 text-xs md:text-sm">Metas Atingidas</p>
+                <p id="stat-metas" class="text-2xl md:text-3xl font-bold text-white">0/4</p>
+            </div>
+            <div class="bg-gradient-to-br from-orange-500 to-red-600 rounded-xl p-4 md:p-6 shadow-lg">
+                <p class="text-orange-100 text-xs md:text-sm">Sequência</p>
+                <p id="stat-sequencia" class="text-2xl md:text-3xl font-bold text-white">0🔥</p>
+            </div>
+        </div>
+
+        <!-- Semanas -->
+        <div id="semanas-container"></div>
+
+        <!-- Metas Semanais -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <h3 class="text-xl md:text-2xl font-bold text-gray-800 mb-4">🎯 Metas Semanais</h3>
+            <div id="metas-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Top 20 -->
+        <div class="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl shadow-lg p-6 mb-6">
+            <h3 class="text-xl md:text-2xl font-bold text-white mb-4">🏆 TOP 20 TÓPICOS MAIS IMPORTANTES</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="top20-container"></div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center text-white mb-6">
+            <p class="text-lg font-semibold mb-2">"1 hora por dia x 30 dias = 30 horas de estudo focado"</p>
+            <p class="text-blue-200">A consistência vence a intensidade! 💪 Você consegue! 🎯</p>
+            <p class="text-sm text-blue-300 mt-4">Prova: 01/02/2026 | Resultado: 10/04/2026</p>
+        </div>
+
+    </div>
+
+    <script>
+        // Dados do plano
+        const semanas = [
+            {
+                numero: 1,
+                titulo: "FUNDAMENTOS E LEGISLAÇÃO",
+                cor: "bg-blue-500",
+                dias: [
+                    { dia: 1, conteudo: "Legislação CRECI", atividade: "Lei 6.530/1978 e Decreto 81.871/1978" },
+                    { dia: 2, conteudo: "Resoluções COFECI (P1)", atividade: "Resoluções 146, 326, 327, 453, 458" },
+                    { dia: 3, conteudo: "Resoluções COFECI (P2)", atividade: "Resoluções 529, 900, 1.065, 1.066, 1.126 + Portaria 056" },
+                    { dia: 4, conteudo: "Lei 14.133/2021 (P1)", atividade: "Princípios, modalidades, pregão" },
+                    { dia: 5, conteudo: "Lei 14.133/2021 (P2)", atividade: "Contratos + 10 questões" },
+                    { dia: 6, conteudo: "Desenvolvimento Sistemas", atividade: "Arquitetura, Padrões, SOLID" },
+                    { dia: 7, conteudo: "REVISÃO SEMANAL", atividade: "Revisar + 20 questões" }
+                ]
+            },
+            {
+                numero: 2,
+                titulo: "INFRAESTRUTURA E GOVERNANÇA",
+                cor: "bg-green-500",
+                dias: [
+                    { dia: 8, conteudo: "Infraestrutura TI", atividade: "Servidores, Windows, Linux, Virtualização" },
+                    { dia: 9, conteudo: "Redes de Computadores", atividade: "TCP/IP, Protocolos, IPv4/IPv6" },
+                    { dia: 10, conteudo: "Cloud Computing", atividade: "IaaS, PaaS, SaaS, AWS, Azure" },
+                    { dia: 11, conteudo: "Bancos de Dados", atividade: "SQL, NoSQL, modelagem" },
+                    { dia: 12, conteudo: "COBIT 2019", atividade: "Conceitos, estrutura, domínios" },
+                    { dia: 13, conteudo: "ITIL v4", atividade: "Práticas, princípios, cadeia de valor" },
+                    { dia: 14, conteudo: "REVISÃO SEMANAL", atividade: "Revisar + 30 questões de TI" }
+                ]
+            },
+            {
+                numero: 3,
+                titulo: "SEGURANÇA E CONHECIMENTOS BÁSICOS",
+                cor: "bg-purple-500",
+                dias: [
+                    { dia: 15, conteudo: "Segurança da Informação", atividade: "ISO 27001/27002, CIA, criptografia" },
+                    { dia: 16, conteudo: "Segurança em Aplicações", atividade: "OWASP Top 10, vulnerabilidades" },
+                    { dia: 17, conteudo: "DevOps e Automação", atividade: "CI/CD, Git, Docker, Kubernetes" },
+                    { dia: 18, conteudo: "Português", atividade: "Interpretação, concordância, regência" },
+                    { dia: 19, conteudo: "Raciocínio Lógico", atividade: "Proposições, equivalências, diagramas" },
+                    { dia: 20, conteudo: "Inglês Técnico", atividade: "Vocabulário TI + textos técnicos" },
+                    { dia: 21, conteudo: "REVISÃO SEMANAL", atividade: "Revisar + 40 questões mistas" }
+                ]
+            },
+            {
+                numero: 4,
+                titulo: "REVISÃO FINAL E SIMULADOS",
+                cor: "bg-red-500",
+                dias: [
+                    { dia: 22, conteudo: "Ética e Legislação", atividade: "Lei 8.429, 12.527, 9.784, 14.133" },
+                    { dia: 23, conteudo: "SIMULADO 1", atividade: "40 questões cronometradas" },
+                    { dia: 24, conteudo: "Análise de Erros", atividade: "Revisar todos os erros" },
+                    { dia: 25, conteudo: "SIMULADO 2", atividade: "40 questões cronometradas" },
+                    { dia: 26, conteudo: "Treino de Redação", atividade: "Escrever redação 20-30 linhas" },
+                    { dia: 27, conteudo: "Revisão Legislação", atividade: "Reler TODA legislação CRECI" },
+                    { dia: 28, conteudo: "Revisão Top 20", atividade: "Revisar 20 tópicos principais" },
+                    { dia: 29, conteudo: "SIMULADO FINAL", atividade: "Simulado completo cronometrado" },
+                    { dia: 30, conteudo: "Descanso", atividade: "Revisar resumos + preparar material" }
+                ]
+            }
+        ];
+
+        const metas = [
+            { id: 1, texto: "70% de acerto em legislação" },
+            { id: 2, texto: "65% de acerto em TI" },
+            { id: 3, texto: "70% de acerto geral" },
+            { id: 4, texto: "75% de acerto nos simulados" }
+        ];
+
+        const top20 = [
+            "Lei 6.530/1978 completa", "Decreto 81.871/1978 completo", "Resoluções COFECI (146, 326, 327)",
+            "Lei 14.133/2021 (licitações)", "Lei 8.429/1992 (improbidade)", "Lei 12.527/2011 (acesso)",
+            "Arquitetura de Software", "Padrões de Projeto (SOLID, GoF)", "Bancos de Dados (SQL, NoSQL)",
+            "Redes TCP/IP e Protocolos", "Servidores Windows e Linux", "Virtualização e Containers",
+            "Cloud Computing (IaaS, PaaS, SaaS)", "COBIT 2019", "ITIL v4", "ISO 27001/27002",
+            "OWASP Top 10", "DevOps e CI/CD", "Segurança (criptografia)", "LGPD (Lei 13.709/2018)"
+        ];
+
+        // Carregar dados salvos
+        let diasConcluidos = JSON.parse(localStorage.getItem('diasConcluidos') || '[]');
+        let metasConcluidas = JSON.parse(localStorage.getItem('metasConcluidas') || '[]');
+
+        // Função para salvar
+        function salvar() {
+            localStorage.setItem('diasConcluidos', JSON.stringify(diasConcluidos));
+            localStorage.setItem('metasConcluidas', JSON.stringify(metasConcluidas));
+            atualizarInterface();
+        }
+
+        // Toggle dia
+        function toggleDia(dia) {
+            const index = diasConcluidos.indexOf(dia);
+            if (index > -1) {
+                diasConcluidos.splice(index, 1);
+            } else {
+                diasConcluidos.push(dia);
+            }
+            salvar();
+        }
+
+        // Toggle meta
+        function toggleMeta(id) {
+            const index = metasConcluidas.indexOf(id);
+            if (index > -1) {
+                metasConcluidas.splice(index, 1);
+            } else {
+                metasConcluidas.push(id);
+            }
+            salvar();
+        }
+
+        // Atualizar interface
+        function atualizarInterface() {
+            const progresso = Math.round((diasConcluidos.length / 30) * 100);
+            document.getElementById('progresso-percent').textContent = progresso + '%';
+            document.getElementById('barra-progresso').style.width = progresso + '%';
+            document.getElementById('dias-concluidos').textContent = diasConcluidos.length + ' de 30 dias';
+            document.getElementById('dias-faltam').textContent = 'Faltam ' + (30 - diasConcluidos.length) + ' dias';
+            document.getElementById('stat-dias').textContent = diasConcluidos.length;
+            document.getElementById('stat-horas').textContent = diasConcluidos.length + 'h';
+            document.getElementById('stat-metas').textContent = metasConcluidas.length + '/4';
+            document.getElementById('stat-sequencia').textContent = diasConcluidos.length + '🔥';
+        }
+
+        // Exportar progresso
+        function exportarProgresso() {
+            const dados = {
+                diasConcluidos: diasConcluidos,
+                metasConcluidas: metasConcluidas,
+                dataExportacao: new Date().toLocaleDateString('pt-BR')
+            };
+            const texto = JSON.stringify(dados, null, 2);
+            const blob = new Blob([texto], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'progresso-estudos-' + new Date().toLocaleDateString('pt-BR').replace(/\//g, '-') + '.txt';
+            a.click();
+            alert('✅ Progresso exportado com sucesso!');
+        }
+
+        // Resetar progresso
+        function resetarProgresso() {
+            if (confirm('⚠️ Tem certeza que deseja resetar todo o progresso?')) {
+                diasConcluidos = [];
+                metasConcluidas = [];
+                localStorage.clear();
+                salvar();
+                alert('✅ Progresso resetado com sucesso!');
+            }
+        }
+
+        // Renderizar semanas
+        function renderizarSemanas() {
+            const container = document.getElementById('semanas-container');
+            container.innerHTML = semanas.map(semana => `
+                <div class="mb-6">
+                    <div class="${semana.cor} rounded-t-xl p-4 shadow-lg">
+                        <h2 class="text-xl md:text-2xl font-bold text-white">SEMANA ${semana.numero}: ${semana.titulo}</h2>
+                    </div>
+                    <div class="bg-white rounded-b-xl shadow-lg overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50 border-b-2 border-gray-200">
+                                <tr>
+                                    <th class="px-3 py-3 text-left text-xs font-bold text-gray-700">✓</th>
+                                    <th class="px-3 py-3 text-left text-xs font-bold text-gray-700">DIA</th>
+                                    <th class="px-3 py-3 text-left text-xs font-bold text-gray-700">CONTEÚDO</th>
+                                    <th class="px-3 py-3 text-left text-xs font-bold text-gray-700">ATIVIDADE</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${semana.dias.map(dia => `
+                                    <tr class="border-b hover:bg-gray-50 ${diasConcluidos.includes(dia.dia) ? 'bg-green-50' : ''}">
+                                        <td class="px-3 py-3">
+                                            <button onclick="toggleDia(${dia.dia})" class="text-2xl">
+                                                ${diasConcluidos.includes(dia.dia) ? '✅' : '⭕'}
+                                            </button>
+                                        </td>
+                                        <td class="px-3 py-3">
+                                            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full font-bold ${
+                                                diasConcluidos.includes(dia.dia) ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-700'
+                                            }">
+                                                ${dia.dia}
+                                            </span>
+                                        </td>
+                                        <td class="px-3 py-3 font-semibold ${
+                                            dia.conteudo.includes('REVISÃO') || dia.conteudo.includes('SIMULADO') ? 'text-red-600' : 'text-gray-900'
+                                        }">
+                                            ${dia.conteudo}
+                                        </td>
+                                        <td class="px-3 py-3 text-gray-600 text-sm">${dia.atividade}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Renderizar metas
+        function renderizarMetas() {
+            const container = document.getElementById('metas-container');
+            container.innerHTML = metas.map(meta => `
+                <div onclick="toggleMeta(${meta.id})" class="border-2 rounded-lg p-4 cursor-pointer transition-all ${
+                    metasConcluidas.includes(meta.id) ? 'border-green-500 bg-green-50' : 'border-gray-200 hover:border-gray-300'
+                }">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">${metasConcluidas.includes(meta.id) ? '✅' : '⭕'}</span>
+                        <div>
+                            <div class="font-semibold text-gray-800">Semana ${meta.id}</div>
+                            <div class="text-sm text-gray-600">${meta.texto}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Renderizar Top 20
+        function renderizarTop20() {
+            const container = document.getElementById('top20-container');
+            container.innerHTML = top20.map((topico, index) => `
+                <div class="bg-white/20 backdrop-blur-sm rounded-lg p-3 text-white text-sm">
+                    <span class="font-bold">${index + 1}.</span> ${topico}
+                </div>
+            `).join('');
+        }
+
+        // Inicializar
+        renderizarSemanas();
+        renderizarMetas();
+        renderizarTop20();
+        atualizarInterface();
+    </script>
+
+</body>
+</html>
